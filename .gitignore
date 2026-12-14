@@ -223,3 +223,4 @@ data/*
 
 # MLflow local tracking database
 mlflow.db
+models/

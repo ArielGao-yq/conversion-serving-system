@@ -9,7 +9,6 @@ model=joblib.load("models/model_v1.joblib")
 def health():
     return {"status": "ok", "model_loaded": model is not None}
 
-@app.post("/predict")
 class PredictRequest(BaseModel):
     age: int
     job: str
@@ -31,6 +30,7 @@ class PredictRequest(BaseModel):
     euribor3m: float
     nr_employed: float = Field(alias="nr.employed")
 
+@app.post("/predict")
 def predict(record: PredictRequest):
     X = pd.DataFrame([record.model_dump(by_alias=True)])
     proba = model.predict_proba(X)[0, 1]

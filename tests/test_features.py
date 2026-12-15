@@ -1,5 +1,6 @@
 import numpy as np
-import pandas as pd 
+import pandas as pd
+
 from src.features import build_preprocessor
 
 NUMERIC=['age']

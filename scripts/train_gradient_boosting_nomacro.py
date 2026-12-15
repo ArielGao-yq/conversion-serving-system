@@ -5,11 +5,12 @@ Reads data/splits/v1/{train,test}_index.csv from Session B.
 Drops `duration` (leakage, see docs/data_card.md). No tuning.
 Prints AUC, log-loss, and Brier score on the test split.
 """
-import pandas as pd
 import mlflow
+import pandas as pd
 from sklearn.ensemble import HistGradientBoostingClassifier
 from sklearn.metrics import brier_score_loss, log_loss, roc_auc_score
 from sklearn.pipeline import Pipeline
+
 from src.features import build_preprocessor
 
 df = pd.read_csv("data/bank-additional-full.csv", sep=";")

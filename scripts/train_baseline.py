@@ -4,13 +4,14 @@ Reads data/splits/v1/{train,test}_index.csv from Session B.
 Drops `duration` (leakage, see docs/data_card.md). No tuning.
 Prints AUC, log-loss, and Brier score on the test split.
 """
-import pandas as pd
+import joblib
 import mlflow
+import pandas as pd
 from sklearn.linear_model import LogisticRegression
 from sklearn.metrics import brier_score_loss, log_loss, roc_auc_score
 from sklearn.pipeline import Pipeline
+
 from src.features import build_preprocessor
-import joblib
 
 df = pd.read_csv("data/bank-additional-full.csv", sep=";")
 train_idx = pd.read_csv("data/splits/v1/train_index.csv")["row_id"]
@@ -32,6 +33,7 @@ model = Pipeline([
 ])
 model.fit(X_train, y_train)
 from pathlib import Path
+
 Path("models").mkdir(exist_ok=True)
 joblib.dump(model, "models/model_v1.joblib")
 print("saved models/model_v1.joblib")

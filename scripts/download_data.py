@@ -18,9 +18,9 @@ def main():
     print(f"Downloading {URL} ...")
     with urllib.request.urlopen(URL) as response:
         outer = zipfile.ZipFile(io.BytesIO(response.read()))
-    inner_name = [n for n in outer.namelist() if n.endswith("bank-additional.zip")][0]
+    inner_name = next(n for n in outer.namelist() if n.endswith("bank-additional.zip"))
     inner = zipfile.ZipFile(io.BytesIO(outer.read(inner_name)))
-    csv_name = [n for n in inner.namelist() if n.endswith("bank-additional-full.csv")][0]
+    csv_name = next(n for n in inner.namelist() if n.endswith("bank-additional-full.csv"))
     OUT.write_bytes(inner.read(csv_name))
     print(f"Wrote {OUT} ({OUT.stat().st_size:,} bytes)")
 

@@ -1,7 +1,8 @@
-from pydantic import BaseModel, Field
 import joblib
 import pandas as pd
 from fastapi import FastAPI
+from pydantic import BaseModel, Field
+
 app = FastAPI(title="Conversion Serving System")
 model=joblib.load("models/model_v1.joblib")
 

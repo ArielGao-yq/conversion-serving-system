@@ -70,3 +70,34 @@ per age band; scores should not be compared across bands directly.
 
 7 tests guard the feature pipeline and the frozen split
 (`tests/test_features.py`, `tests/test_data.py`). Run `python -m pytest`.
+
+
+## Drift & monitoring
+
+The frozen temporal split (first 80% train / last 20% test; 32,950 / 8,238 rows)
+contains strong temporal drift, diagnosed as drift rather than a modeling bug:
+
+- Base rate shifts from 6.4% (train) to 30.8% (test) — the test period converts
+  at nearly 5x the training rate.
+- model_v1 (logistic-regression Pipeline) keeps its ranking under drift
+  (AUC 0.748, log-loss 0.570, Brier 0.191 — beating both test-rate dumb bars,
+  0.618 / 0.213) but under-predicts the level: mean predicted 25.7% vs actual
+  30.8%.
+- Macro features drift outside training support (euribor3m and nr.employed
+  test ranges sit entirely below their train ranges), which is why gradient
+  boosting failed the pre-registered bar (AUC 0.634) — trees cannot extrapolate
+  outside training support.
+- Top PSI values (train = expected, test = actual): euribor3m = 7.90,
+  emp.var.rate = 6.97, nr.employed = 5.53, cons.conf.idx = 5.13,
+  cons.price.idx = 3.70 — all five macro features in the major band; 9 of 19
+  features ≥ 0.25 overall.
+- Subgroup caveat: AUC by age band holds at 0.72–0.78 through age 59 but drops
+  to 0.609 for 60+ (n=846, positive rate 45.9%) — a production caveat, not a
+  gate for this anonymized dataset.
+
+Retraining trigger (decided before results were seen): retrain discussion is
+triggered by PSI >= 0.25 on any monitored feature OR a >5-point sustained shift
+in mean predicted probability, with a monthly scheduled retrain as backstop.
+On this split both triggers would already have fired.
+
+Full report: `docs/drift-report.md`
